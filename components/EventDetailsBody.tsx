@@ -7,39 +7,43 @@ import BookEvent from "@/components/BookEvent";
 import {IEvent} from "@/database/event.model";
 import {getSimilarEventsBySlug} from "@/lib/actions/event.actions";
 import EventCard from "@/components/EventCard";
+import {cacheLife} from "next/cache";
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000";
 
-async function EventDetailsBody({params}: {params: Promise<{slug:string}>})  {
-    const {slug} = await params;
+async function EventDetailsBody({params}: {params: Promise<string>})  {
+    'use cache';
+    cacheLife('hours');
 
-    let event;
+    const slug = await params;
+    let event = null;
 
     try {
-        const request = await fetch(`${BASE_URL}/api/events/${slug}`, {
-            next: { revalidate: 60 }, // revalidate every 60 seconds
-        });
+        const request = await fetch(`${BASE_URL}/api/events/${slug}`);
 
         if (!request.ok) {
-            if (request.status === 404) {
-                return notFound();
-            }
-            throw new Error(`Failed to fetch event details: ${request.statusText}`);
-        }
-
-        const response = await request.json();
-        event = response.event;
-
-        if (!event){
-            return notFound();
+            console.error(`Failed to fetch event details: ${request.status} ${request.statusText}`);
+        } else {
+            const response = await request.json();
+            event = response.event ?? null;
         }
     } catch (e) {
-        console.error(e);
-        return notFound();
+        console.error("Failed to load event details:", e);
+    }
+
+    if (!event) {
+        return (
+            <section id="event">
+                <div className="header">
+                    <h1>Event Not Found</h1>
+                    <p>We couldn't load details for this event right now.</p>
+                </div>
+            </section>
+        );
     }
 
     const {
-        title,
+        _id,
         description,
         image,
         overview,
@@ -106,7 +110,7 @@ async function EventDetailsBody({params}: {params: Promise<{slug:string}>})  {
                             <p className="text-sm">Be the first to book your spot!</p>
                         )}
 
-                        <BookEvent eventId={event._id} slug={slug} />
+                        <BookEvent eventId={_id} slug={slug} />
                     </div>
                 </aside>
             </div>

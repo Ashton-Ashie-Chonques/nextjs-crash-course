@@ -2,10 +2,14 @@ import {Suspense} from "react";
 import EventDetailsBody from "@/components/EventDetailsBody";
 
 const EventDetailsPage = async ({params}: {params: Promise<{slug:string}>}) => {
+    const slug = params.then((p) => p.slug);
+
     return (
-        <Suspense fallback={<div>Loading...</div>}>
-            <EventDetailsBody params={params} />
-        </Suspense>
+        <main>
+            <Suspense fallback={<div>Loading...</div>}>
+                <EventDetailsBody params={slug} />
+            </Suspense>
+        </main>
     );
 }
 
