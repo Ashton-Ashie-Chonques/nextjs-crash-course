@@ -6,7 +6,6 @@ import connectToDatabase from "@/lib/mongodb";
 
 export const getSimilarEventsBySlug = async (slug: string) => {
     try {
-        await connection();
         await connectToDatabase();
 
         const event = await Event.findOne({slug});

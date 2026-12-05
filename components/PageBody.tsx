@@ -2,28 +2,28 @@ import ExploreBtn from "@/components/ExploreBtn";
 import EventCard from "@/components/EventCard";
 import {IEvent} from "@/database/event.model";
 import {cacheLife} from "next/cache";
-import {events} from "@/lib/constants";
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000";
+const rawBaseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
+const BASE_URL = rawBaseUrl.startsWith("http") ? rawBaseUrl : `https://${rawBaseUrl}`;
 
 async function PageBody() {
     'use cache'
     cacheLife('hours');
 
-    // let events: IEvent[] = [];
-    //
-    // try {
-    //     const request = await fetch(`${BASE_URL}/api/events`);
-    //
-    //     if (!request.ok) {
-    //         console.error(`Failed to fetch events: ${request.status} ${request.statusText}`);
-    //     } else {
-    //         const response = await request.json();
-    //         events = response.events;
-    //     }
-    // } catch (error) {
-    //     console.error("Error fetching featured events:", error);
-    // }
+    let events: IEvent[] = [];
+
+    try {
+        const request = await fetch(`${BASE_URL}/api/events`);
+
+        if (!request.ok) {
+            console.error(`Failed to fetch events: ${request.status} ${request.statusText}`);
+        } else {
+            const response = await request.json();
+            events = response.events;
+        }
+    } catch (error) {
+        console.error("Error fetching featured events:", error);
+    }
 
     if (events.length === 0) {
         console.error("No events found");
