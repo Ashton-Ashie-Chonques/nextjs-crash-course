@@ -5,7 +5,7 @@ import EventAgenda from "@/components/EventAgenda";
 import EventTags from "@/components/EventTags";
 import BookEvent from "@/components/BookEvent";
 import {IEvent} from "@/database/event.model";
-import {getSimilarEventsBySlug} from "@/app/actions/event.actions";
+import {getSimilarEventsBySlug} from "@/lib/actions/event.actions";
 import EventCard from "@/components/EventCard";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
@@ -106,7 +106,7 @@ async function EventDetailsBody({params}: {params: Promise<{slug:string}>})  {
                             <p className="text-sm">Be the first to book your spot!</p>
                         )}
 
-                        <BookEvent />
+                        <BookEvent eventId={event._id} slug={slug} />
                     </div>
                 </aside>
             </div>

@@ -3,6 +3,7 @@ import { Event } from "./event.model";
 
 interface BookingFields {
     eventId: Types.ObjectId;
+    slug: string;
     email: string;
     createdAt?: Date;
     updatedAt?: Date;
@@ -14,6 +15,11 @@ const bookingSchema = new Schema<BookingFields>(
             type: Schema.Types.ObjectId,
             ref: "Event",
             required: [true, 'Event ID is required'],
+        },
+        slug: {
+            type: String,
+            required: [true, 'Slug is required'],
+            trim: true,
         },
         email: {
             type: String,
