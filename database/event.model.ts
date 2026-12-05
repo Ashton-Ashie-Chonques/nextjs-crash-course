@@ -1,8 +1,8 @@
 import mongoose, { Model, Schema } from "mongoose";
 
-interface EventFields {
+export interface IEvent {
     title: string;
-    slug?: string;
+    slug: string;
     description: string;
     overview: string;
     image: string;
@@ -19,7 +19,7 @@ interface EventFields {
     updatedAt?: Date;
 }
 
-const eventSchema = new Schema<EventFields>(
+const eventSchema = new Schema<IEvent>(
     {
         title: {
             type: String,
@@ -186,5 +186,5 @@ eventSchema.pre("save", function () {
     this.time = normalizeTime(this.time);
 });
 
-export const Event = (mongoose.models.Event as Model<EventFields> | undefined)
-    ?? mongoose.model<EventFields>("Event", eventSchema);
+export const Event = (mongoose.models.Event as Model<IEvent> | undefined)
+    ?? mongoose.model<IEvent>("Event", eventSchema);
